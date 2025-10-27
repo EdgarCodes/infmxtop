@@ -1,0 +1,22 @@
+envs:
+  global:
+    variables:
+      ALLOW_ARTIFACTORY: true
+      generic_file: infmxtop
+      generic_file_path: infmxtop/alpha/v1.0-alpha/
+
+docker:
+  - name: 'go-agent'
+    image: 'golang:latest'
+    
+
+flows:
+  default: 
+    - node(docker-daemon):
+      - dockerShell(go-agent): 
+          go mod download;
+          go test -v ./...;
+
+          GOOS=linux GOARCH=386 go build -o infmxtop;
+          echo "Generating ${generic_file_path}/${generic_file} generic artifact (Manual)";
+          curl -X PUT -u ${reposolnsUsername}:${reposolnsPassword} ${REPOSOLNS_GENERIC_REPO}/${generic_file_path}/${generic_file} -T ./infmxtop --fail;

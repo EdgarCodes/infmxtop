@@ -41,8 +41,6 @@ func CreateSessionsPage(conn *utils.WSClient, commandBar *widgets.Paragraph, sor
 
 	sessionsList := structs.SessionsToTable(sessions)
 
-	utils.DebugLog(sessionsList)
-
 	sessionsTable.Rows = append(sessionsTable.Rows, sessionsList...)
 
 	// TODO move this to own container
