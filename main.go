@@ -7,7 +7,6 @@ import (
 
 func main() {
 	err := monitor.Display()
-
 	if err != nil {
 		fmt.Println(err)
 	}

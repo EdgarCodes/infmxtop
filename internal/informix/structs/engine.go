@@ -1,0 +1,36 @@
+package structs
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"walmart/infmxtop/internal/utils"
+)
+
+type EngineStatus struct {
+	EngineState string `json:"mode"`
+	Uptime      string `json:"uptime"`
+	ClockTime   string `json:"clockTime"`
+	BootTime    string `json:"bootTime"`
+}
+
+func GetEngineStatus(conn *utils.WSClient) EngineStatus {
+	message := `{"action": "engine-status", "details": {}}`
+	response, err := conn.Request(message)
+
+	if err != nil {
+		log.Fatal("Error writing message to WebSocket:", err)
+	}
+
+	// Read a response from the WebSocket
+	var engineStatus EngineStatus
+
+	err = json.Unmarshal(response, &engineStatus)
+
+	if err != nil {
+		fmt.Println("Error decoding JSON:", err)
+		engineStatus = EngineStatus{"Unknown", "N/A", "N/A", "N/A"}
+		return engineStatus
+	}
+	return engineStatus
+}

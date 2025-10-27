@@ -3,10 +3,12 @@ package home
 import (
 	"time"
 
-	"walmart/infmxtop/internal/informix"
-
 	ui "github.com/gizak/termui/v3"
 	"github.com/gizak/termui/v3/widgets"
+
+	"walmart/infmxtop/internal/informix/structs"
+	"walmart/infmxtop/internal/monitor/components/monitorui"
+	"walmart/infmxtop/internal/utils"
 )
 
 type HomePage struct {
@@ -17,16 +19,15 @@ type HomePage struct {
 	commandsLeft   *widgets.List
 	commandsRight  *widgets.List
 	active         bool
+	conn           *utils.WSClient
+	commandBar     *widgets.Paragraph
 }
 
-func CreateHomePage() *HomePage {
+func CreateHomePage(conn *utils.WSClient, commandBar *widgets.Paragraph) *HomePage {
 	// This should be a component (Navbar)
-	title := widgets.NewParagraph()
-	currentTime := time.Now().Format("02/01/06 - 15:04:05")
-	title.Text = "[Informix TOP] " + currentTime + ", refresh=3secs (Press 'q' to quit)"
-	title.BorderTop = false
-	title.BorderLeft = false
-	title.BorderRight = false
+	engineStatus := structs.GetEngineStatus(conn)
+
+	title := monitorui.GetHeader(true)
 
 	asciiArt := widgets.NewParagraph()
 	asciiArt.Text = `
@@ -46,7 +47,6 @@ func CreateHomePage() *HomePage {
 	basicInfoLeft.TextStyle.Fg = ui.ColorCyan
 
 	basicInfoRight := widgets.NewList()
-	engineStatus := informix.InformixStatus()
 	basicInfoRight.Rows = []string{"", engineStatus.EngineState, engineStatus.Uptime, "2024/06/03- 21:55:21"}
 	basicInfoRight.Border = false
 	basicInfoRight.PaddingTop = 3
@@ -67,10 +67,14 @@ func CreateHomePage() *HomePage {
 		commandsLeft:   commandsLeft,
 		commandsRight:  commandsRight,
 		active:         false,
+		conn:           conn,
+		commandBar:     commandBar,
 	}
 
 	go func() {
-		for range time.NewTicker(time.Second * 3).C {
+		ticker := time.NewTicker(time.Second * 3)
+		defer ticker.Stop()
+		for range ticker.C {
 			if homepage.active {
 				homepage.Update()
 			} else {
@@ -85,10 +89,11 @@ func CreateHomePage() *HomePage {
 func (self *HomePage) Update() {
 	self.title.Lock()
 	self.basicInfoRight.Lock()
-	currentTime := time.Now().Format("02/01/06 - 15:04:05")
-	self.title.Text = "[Informix TOP] " + currentTime + ", refresh=1secs (Press 'q' to quit)"
 
-	engineStatus := informix.InformixStatus()
+	engineStatus := structs.GetEngineStatus(self.conn)
+
+	monitorui.UpdateHeader(true, self.title)
+
 	self.basicInfoRight.Rows = []string{"", engineStatus.EngineState, engineStatus.Uptime, "2024/06/03- 21:55:21"}
 
 	self.title.Unlock()
@@ -109,9 +114,9 @@ func (self *HomePage) GetPageGrid() *ui.Grid {
 	}
 
 	grid.SetRect(0, 0, termWidth, 50)
-
 	grid.Set(
 		ui.NewRow(0.6/10, self.title),
+		ui.NewRow(0.6/10, self.commandBar),
 		ui.NewRow(1.8/10,
 			ui.NewCol(1.6/8, self.asciiArt),
 			ui.NewCol(0.5/8, self.basicInfoLeft),
