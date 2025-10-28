@@ -1,6 +1,7 @@
-package home
+package pages
 
 import (
+	"strconv"
 	"time"
 
 	ui "github.com/gizak/termui/v3"
@@ -41,15 +42,14 @@ func CreateHomePage(conn *utils.WSClient, commandBar *widgets.Paragraph) *HomePa
 	asciiArt.Border = false
 
 	basicInfoLeft := widgets.NewList()
-	basicInfoLeft.Rows = []string{"", "Status:", "Uptime:", "Last Checkpoint:"}
+	basicInfoLeft.Rows = []string{"", "Status:", "Uptime:", "Last Checkpoint:", "LL BKP:", "LL Not BKP:", "LL Total:"}
 	basicInfoLeft.Border = false
-	basicInfoLeft.PaddingTop = 3
 	basicInfoLeft.TextStyle.Fg = ui.ColorCyan
 
 	basicInfoRight := widgets.NewList()
-	basicInfoRight.Rows = []string{"", engineStatus.EngineState, engineStatus.Uptime, "2024/06/03- 21:55:21"}
+	basicInfoRight.Rows = []string{"", engineStatus.EngineState, engineStatus.Uptime, engineStatus.LatestCheckpoint,
+		strconv.Itoa(engineStatus.LLBackedUp), strconv.Itoa(engineStatus.LLNotBackedUp), strconv.Itoa(engineStatus.LLTotal)}
 	basicInfoRight.Border = false
-	basicInfoRight.PaddingTop = 3
 
 	commandsLeft := widgets.NewList()
 	commandsLeft.Rows = []string{"s - Sessions", "b - Bottlenecks", "l - Locks", "u - Upstats", "h - Health Check"}
@@ -94,7 +94,8 @@ func (self *HomePage) Update() {
 
 	monitorui.UpdateHeader(true, self.title)
 
-	self.basicInfoRight.Rows = []string{"", engineStatus.EngineState, engineStatus.Uptime, "2024/06/03- 21:55:21"}
+	self.basicInfoRight.Rows = []string{"", engineStatus.EngineState, engineStatus.Uptime, engineStatus.LatestCheckpoint,
+		strconv.Itoa(engineStatus.LLBackedUp), strconv.Itoa(engineStatus.LLNotBackedUp), strconv.Itoa(engineStatus.LLTotal)}
 
 	self.title.Unlock()
 	self.basicInfoRight.Unlock()

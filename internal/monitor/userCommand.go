@@ -3,10 +3,7 @@ package monitor
 import (
 	"strings"
 	"walmart/infmxtop/internal/monitor/page"
-	"walmart/infmxtop/internal/monitor/page/home"
-	onstatpage "walmart/infmxtop/internal/monitor/page/onstatPage"
-	sessiondetail "walmart/infmxtop/internal/monitor/page/sessionDetail"
-	"walmart/infmxtop/internal/monitor/page/sessions"
+	"walmart/infmxtop/internal/monitor/page/pages"
 	"walmart/infmxtop/internal/utils"
 
 	ui "github.com/gizak/termui/v3"
@@ -69,7 +66,7 @@ func MapCommand(command string, running *bool, currentPage *page.Page, currentPa
 			}
 		}
 
-		sessionsPage := sessions.CreateSessionsPage(conn, commandBar, sortBy, watched)
+		sessionsPage := pages.CreateSessionsPage(conn, commandBar, sortBy, watched)
 
 		// stop previous updates
 		(*currentPage).StopUpdates()
@@ -78,7 +75,7 @@ func MapCommand(command string, running *bool, currentPage *page.Page, currentPa
 		*currentPageGrid = sessionsPage.GetPageGrid()
 		ui.Render(*currentPageGrid)
 	case "help":
-		homePage := home.CreateHomePage(conn, commandBar)
+		homePage := pages.CreateHomePage(conn, commandBar)
 
 		// stop previous updates
 		(*currentPage).StopUpdates()
@@ -89,7 +86,7 @@ func MapCommand(command string, running *bool, currentPage *page.Page, currentPa
 
 	case "session":
 		// TODO validate that user provided additional value (session id)
-		sessionDetailPage := sessiondetail.CreateSessionDetailsPage(conn, commandBar, commands[1])
+		sessionDetailPage := pages.CreateSessionDetailsPage(conn, commandBar, commands[1])
 
 		// stop previous updates
 		(*currentPage).StopUpdates()
@@ -102,7 +99,7 @@ func MapCommand(command string, running *bool, currentPage *page.Page, currentPa
 		// TODO validate that user provided additional value (session id)
 		// stop previous updates
 		(*currentPage).StopUpdates()
-		onstatPage := onstatpage.CreateOnstatPage(conn, commandBar, "-g ses", commands[3])
+		onstatPage := pages.CreateOnstatPage(conn, commandBar, "-g ses", commands[3])
 
 		*currentPage = onstatPage
 		*currentPageGrid = onstatPage.GetPageGrid()

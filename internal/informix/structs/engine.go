@@ -2,16 +2,19 @@ package structs
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"walmart/infmxtop/internal/utils"
 )
 
 type EngineStatus struct {
-	EngineState string `json:"mode"`
-	Uptime      string `json:"uptime"`
-	ClockTime   string `json:"clockTime"`
-	BootTime    string `json:"bootTime"`
+	EngineState      string `json:"mode"`
+	Uptime           string `json:"uptime"`
+	ClockTime        string `json:"clockTime"`
+	BootTime         string `json:"bootTime"`
+	LatestCheckpoint string `json:"latestCheckpoint"`
+	LLBackedUp       int    `json:"llBackedUp"`
+	LLNotBackedUp    int    `json:"llNotBackedUp"`
+	LLTotal          int    `json:"llTotal"`
 }
 
 func GetEngineStatus(conn *utils.WSClient) EngineStatus {
@@ -28,8 +31,8 @@ func GetEngineStatus(conn *utils.WSClient) EngineStatus {
 	err = json.Unmarshal(response, &engineStatus)
 
 	if err != nil {
-		fmt.Println("Error decoding JSON:", err)
-		engineStatus = EngineStatus{"Unknown", "N/A", "N/A", "N/A"}
+		utils.DebugLog("Error decoding JSON:", err)
+		engineStatus = EngineStatus{"Unknown", "N/A", "N/A", "N/A", "N/A", 0, 0, 0}
 		return engineStatus
 	}
 	return engineStatus

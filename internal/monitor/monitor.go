@@ -7,6 +7,7 @@ import (
 	"time"
 	"walmart/infmxtop/internal/monitor/components/monitorui"
 	"walmart/infmxtop/internal/monitor/page"
+	"walmart/infmxtop/internal/monitor/page/pages"
 	"walmart/infmxtop/internal/remote"
 	"walmart/infmxtop/internal/utils"
 
@@ -54,7 +55,7 @@ func Display() error {
 	loginValues.Border = false
 
 	// Start with login page
-	var currentPage page.Page = page.CreateLoginPage(commandBar, loginValues)
+	var currentPage page.Page = pages.CreateLoginPage(commandBar, loginValues)
 	var currentPageGrid = currentPage.GetPageGrid()
 
 	ui.Render(currentPageGrid)

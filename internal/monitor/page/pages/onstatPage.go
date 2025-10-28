@@ -1,4 +1,4 @@
-package onstatpage
+package pages
 
 import (
 	"strings"
@@ -25,7 +25,6 @@ func CreateOnstatPage(conn *utils.WSClient, commandBar *widgets.Paragraph, onsta
 	onstatResult := structs.GetOnstatCMD(conn, onstatCMD, sessionID)
 
 	lines := strings.Split(onstatResult.CMDResult, "\n")
-	//lines := []string{"Test", "test 2"}
 
 	resultsList := widgets.NewList()
 	resultsList.Rows = lines

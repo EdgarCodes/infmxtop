@@ -1,4 +1,4 @@
-package sessions
+package pages
 
 import (
 	"sort"

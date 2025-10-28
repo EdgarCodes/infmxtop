@@ -1,4 +1,4 @@
-package sessiondetail
+package pages
 
 import (
 	"fmt"
